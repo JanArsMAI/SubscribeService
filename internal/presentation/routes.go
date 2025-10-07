@@ -11,7 +11,8 @@ func InitRoutes(r *gin.Engine, service interfaces.SubscribeService, logger *zap.
 	h := NewSubscribeHandlers(service, logger)
 	api := r.Group("subscribe")
 	{
-
+		api.POST("/add", h.AddSubscribe)
+		api.DELETE("/delete", h.DeleteSubscribe)
 	}
 	r.Use(CORSMiddleware())
 }

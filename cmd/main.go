@@ -39,10 +39,10 @@ func main() {
 		path = "config/config.yaml"
 	}
 
-	zapLogger.Info("configuring app...")
+	zapLogger.Info("Configuring app...")
 	cfg, err := config.InitConfig(path)
 	if err != nil {
-		zapLogger.Fatal("error while opening configs", zap.Error(err))
+		zapLogger.Fatal("Error while opening configs", zap.Error(err))
 	}
 
 	r := gin.Default()
