@@ -12,12 +12,7 @@ import (
 	"go.uber.org/zap"
 )
 
-func ConfigureApp(r *gin.Engine, logger *zap.Logger, path string) {
-	logger.Info("configuring app...")
-	cfg, err := config.InitConfig(path)
-	if err != nil {
-		log.Fatal("error while opening configs", zap.Error(err))
-	}
+func ConfigureApp(r *gin.Engine, logger *zap.Logger, cfg *config.AppConfig) {
 	postgresConn, err := postgres.NewPostgresConnection(&cfg.DBConfig)
 	if err != nil {
 		log.Fatal("error while creating connection to db", zap.Error(err))
