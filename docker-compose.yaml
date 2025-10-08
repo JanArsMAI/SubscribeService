@@ -1,0 +1,45 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:15
+    container_name: postgres_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 1234
+      POSTGRES_DB: subscriptions_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  migr:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    command: >
+      goose -dir /app/migrations postgres "postgres://postgres:1234@db:5432/subscriptions_db?sslmode=disable" up
+    volumes:
+      - ./migrations:/app/migrations
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+      migr:
+        condition: service_completed_successfully
+    environment:
+      DATABASE_URL: postgres://postgres:1234@db:5432/subscriptions_db?sslmode=disable
+    ports:
+      - "8080:8080"
+    command: ["./my_backend_app"]
+
+volumes:
+  pg_data:
