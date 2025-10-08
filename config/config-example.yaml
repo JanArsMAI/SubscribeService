@@ -1,0 +1,10 @@
+db:
+  host: db
+  port: 5432
+  dbname: subscriptions_db
+  username: postgres
+  password: 1234
+  ssl: disable
+
+server:
+  port: 8080

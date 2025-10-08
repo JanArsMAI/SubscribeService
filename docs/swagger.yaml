@@ -1,0 +1,277 @@
+definitions:
+  dto.AddSubscriptionRequest:
+    properties:
+      end_date:
+        type: string
+      monthly_cost:
+        type: integer
+      service_name:
+        type: string
+      start_date:
+        type: string
+      user_id:
+        type: string
+    type: object
+  dto.DeleteSubscriptionRequest:
+    properties:
+      id:
+        type: integer
+    type: object
+  dto.OneSubscribeResponse:
+    properties:
+      end_date:
+        type: string
+      id:
+        type: integer
+      monthly_cost:
+        type: integer
+      service_name:
+        type: string
+      start_date:
+        type: string
+      user_id:
+        type: string
+    type: object
+  dto.SubscribesResponse:
+    properties:
+      subscribes:
+        items:
+          $ref: '#/definitions/dto.OneSubscribeResponse'
+        type: array
+    type: object
+  dto.UpdateSubscriptionRequest:
+    properties:
+      end_date:
+        type: string
+      id:
+        type: integer
+      monthly_cost:
+        type: integer
+      service_name:
+        type: string
+      start_date:
+        type: string
+    type: object
+info:
+  contact: {}
+paths:
+  /subscriptions/{id}:
+    get:
+      consumes:
+      - application/json
+      description: Возвращает данные конкретной подписки по её ID
+      parameters:
+      - description: id подписки
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: подписки пользователя
+          schema:
+            $ref: '#/definitions/dto.OneSubscribeResponse'
+        "400":
+          description: ошибка запроса, некоректный id
+          schema: {}
+        "404":
+          description: подписка не найдена
+          schema: {}
+        "500":
+          description: Ошибка сервера
+          schema: {}
+      summary: Получение инфо о конкретной подписке
+      tags:
+      - subscriptions
+  /subscriptions/add:
+    post:
+      consumes:
+      - application/json
+      description: Добавляет новую подписку в систему
+      parameters:
+      - description: Данные подписки
+        in: body
+        name: input
+        required: true
+        schema:
+          $ref: '#/definitions/dto.AddSubscriptionRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: ID созданной подписки
+          schema:
+            additionalProperties:
+              type: integer
+            type: object
+        "400":
+          description: Некорректный запрос
+          schema: {}
+        "500":
+          description: Ошибка сервера
+          schema: {}
+      summary: Добавление новой подписки
+      tags:
+      - subscriptions
+  /subscriptions/count_sum:
+    get:
+      consumes:
+      - application/json
+      description: Возвращает общую сумму подписок, отфильтрованных по пользователям,
+        сервисам и диапазону дат
+      parameters:
+      - collectionFormat: csv
+        description: ID пользователей для фильтрации (можно указать несколько)
+        in: query
+        items:
+          type: string
+        name: user_id
+        type: array
+      - collectionFormat: csv
+        description: Названия сервисов для фильтрации (можно указать несколько)
+        in: query
+        items:
+          type: string
+        name: service_name
+        type: array
+      - description: 'Начальная дата диапазона (формат: mm-yyyy)'
+        in: query
+        name: start_date
+        type: string
+      - description: 'Конечная дата диапазона (формат: mm-yyyy)'
+        in: query
+        name: end_date
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Суммарная стоимость
+          schema:
+            additionalProperties:
+              format: float64
+              type: number
+            type: object
+        "400":
+          description: Некорректные параметры фильтрации
+          schema: {}
+        "500":
+          description: Ошибка при подсчёте стоимости
+          schema: {}
+      summary: Посчитать суммарную стоимость подписок по фильтрам
+      tags:
+      - subscriptions
+  /subscriptions/delete:
+    delete:
+      consumes:
+      - application/json
+      description: удаляет подписку из системы
+      parameters:
+      - description: Id подписки
+        in: body
+        name: input
+        required: true
+        schema:
+          $ref: '#/definitions/dto.DeleteSubscriptionRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: ID удалённой подписки
+          schema:
+            additionalProperties:
+              type: integer
+            type: object
+        "400":
+          description: Некорректный запрос
+          schema: {}
+        "404":
+          description: Не найдена подписка с таким id
+          schema: {}
+        "500":
+          description: Ошибка сервера
+          schema: {}
+      summary: Удаление подписки
+      tags:
+      - subscriptions
+  /subscriptions/get_all:
+    get:
+      consumes:
+      - application/json
+      description: Возвращает список всех существующих подписок
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Список подписок
+          schema:
+            $ref: '#/definitions/dto.SubscribesResponse'
+        "500":
+          description: Ошибка при получении подписок
+          schema: {}
+      summary: Получить все подписки всех пользователей
+      tags:
+      - subscriptions
+  /subscriptions/get_all_by_user/{id}:
+    get:
+      consumes:
+      - application/json
+      description: Возвращает все подписки конкретного пользователя по его UUID
+      parameters:
+      - description: uuid пользователя
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: подписки пользователя
+          schema:
+            $ref: '#/definitions/dto.SubscribesResponse'
+        "400":
+          description: ошибка запроса, некоректный uuid
+          schema: {}
+        "500":
+          description: Ошибка сервера
+          schema: {}
+      summary: Получение списка подписок пользователя
+      tags:
+      - subscriptions
+  /subscriptions/update:
+    put:
+      consumes:
+      - application/json
+      description: редактирует подписку
+      parameters:
+      - description: Id подписки
+        in: body
+        name: input
+        required: true
+        schema:
+          $ref: '#/definitions/dto.UpdateSubscriptionRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: ID отредактированной подписки
+          schema:
+            additionalProperties:
+              type: integer
+            type: object
+        "400":
+          description: Некорректный запрос
+          schema: {}
+        "404":
+          description: Не найдена подписка с таким id
+          schema: {}
+        "500":
+          description: Ошибка сервера
+          schema: {}
+      summary: Обновление данных подписки
+      tags:
+      - subscriptions
+swagger: "2.0"

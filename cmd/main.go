@@ -9,6 +9,7 @@ import (
 	"syscall"
 	"time"
 
+	_ "github.com/JanArsMAI/SubscribeService/docs"
 	"github.com/JanArsMAI/SubscribeService/internal/config"
 	"github.com/JanArsMAI/SubscribeService/internal/di"
 	"github.com/JanArsMAI/SubscribeService/logger"

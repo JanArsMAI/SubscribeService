@@ -1,0 +1,415 @@
+{
+    "swagger": "2.0",
+    "info": {
+        "contact": {}
+    },
+    "paths": {
+        "/subscriptions/add": {
+            "post": {
+                "description": "Добавляет новую подписку в систему",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "subscriptions"
+                ],
+                "summary": "Добавление новой подписки",
+                "parameters": [
+                    {
+                        "description": "Данные подписки",
+                        "name": "input",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dto.AddSubscriptionRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "ID созданной подписки",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "integer"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Некорректный запрос",
+                        "schema": {}
+                    },
+                    "500": {
+                        "description": "Ошибка сервера",
+                        "schema": {}
+                    }
+                }
+            }
+        },
+        "/subscriptions/count_sum": {
+            "get": {
+                "description": "Возвращает общую сумму подписок, отфильтрованных по пользователям, сервисам и диапазону дат",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "subscriptions"
+                ],
+                "summary": "Посчитать суммарную стоимость подписок по фильтрам",
+                "parameters": [
+                    {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "collectionFormat": "csv",
+                        "description": "ID пользователей для фильтрации (можно указать несколько)",
+                        "name": "user_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "collectionFormat": "csv",
+                        "description": "Названия сервисов для фильтрации (можно указать несколько)",
+                        "name": "service_name",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Начальная дата диапазона (формат: mm-yyyy)",
+                        "name": "start_date",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Конечная дата диапазона (формат: mm-yyyy)",
+                        "name": "end_date",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Суммарная стоимость",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "number",
+                                "format": "float64"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Некорректные параметры фильтрации",
+                        "schema": {}
+                    },
+                    "500": {
+                        "description": "Ошибка при подсчёте стоимости",
+                        "schema": {}
+                    }
+                }
+            }
+        },
+        "/subscriptions/delete": {
+            "delete": {
+                "description": "удаляет подписку из системы",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "subscriptions"
+                ],
+                "summary": "Удаление подписки",
+                "parameters": [
+                    {
+                        "description": "Id подписки",
+                        "name": "input",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dto.DeleteSubscriptionRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "ID удалённой подписки",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "integer"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Некорректный запрос",
+                        "schema": {}
+                    },
+                    "404": {
+                        "description": "Не найдена подписка с таким id",
+                        "schema": {}
+                    },
+                    "500": {
+                        "description": "Ошибка сервера",
+                        "schema": {}
+                    }
+                }
+            }
+        },
+        "/subscriptions/get_all": {
+            "get": {
+                "description": "Возвращает список всех существующих подписок",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "subscriptions"
+                ],
+                "summary": "Получить все подписки всех пользователей",
+                "responses": {
+                    "200": {
+                        "description": "Список подписок",
+                        "schema": {
+                            "$ref": "#/definitions/dto.SubscribesResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Ошибка при получении подписок",
+                        "schema": {}
+                    }
+                }
+            }
+        },
+        "/subscriptions/get_all_by_user/{id}": {
+            "get": {
+                "description": "Возвращает все подписки конкретного пользователя по его UUID",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "subscriptions"
+                ],
+                "summary": "Получение списка подписок пользователя",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "uuid пользователя",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "подписки пользователя",
+                        "schema": {
+                            "$ref": "#/definitions/dto.SubscribesResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "ошибка запроса, некоректный uuid",
+                        "schema": {}
+                    },
+                    "500": {
+                        "description": "Ошибка сервера",
+                        "schema": {}
+                    }
+                }
+            }
+        },
+        "/subscriptions/update": {
+            "put": {
+                "description": "редактирует подписку",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "subscriptions"
+                ],
+                "summary": "Обновление данных подписки",
+                "parameters": [
+                    {
+                        "description": "Id подписки",
+                        "name": "input",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dto.UpdateSubscriptionRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "ID отредактированной подписки",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "integer"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Некорректный запрос",
+                        "schema": {}
+                    },
+                    "404": {
+                        "description": "Не найдена подписка с таким id",
+                        "schema": {}
+                    },
+                    "500": {
+                        "description": "Ошибка сервера",
+                        "schema": {}
+                    }
+                }
+            }
+        },
+        "/subscriptions/{id}": {
+            "get": {
+                "description": "Возвращает данные конкретной подписки по её ID",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "subscriptions"
+                ],
+                "summary": "Получение инфо о конкретной подписке",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "id подписки",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "подписки пользователя",
+                        "schema": {
+                            "$ref": "#/definitions/dto.OneSubscribeResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "ошибка запроса, некоректный id",
+                        "schema": {}
+                    },
+                    "404": {
+                        "description": "подписка не найдена",
+                        "schema": {}
+                    },
+                    "500": {
+                        "description": "Ошибка сервера",
+                        "schema": {}
+                    }
+                }
+            }
+        }
+    },
+    "definitions": {
+        "dto.AddSubscriptionRequest": {
+            "type": "object",
+            "properties": {
+                "end_date": {
+                    "type": "string"
+                },
+                "monthly_cost": {
+                    "type": "integer"
+                },
+                "service_name": {
+                    "type": "string"
+                },
+                "start_date": {
+                    "type": "string"
+                },
+                "user_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "dto.DeleteSubscriptionRequest": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "integer"
+                }
+            }
+        },
+        "dto.OneSubscribeResponse": {
+            "type": "object",
+            "properties": {
+                "end_date": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "monthly_cost": {
+                    "type": "integer"
+                },
+                "service_name": {
+                    "type": "string"
+                },
+                "start_date": {
+                    "type": "string"
+                },
+                "user_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "dto.SubscribesResponse": {
+            "type": "object",
+            "properties": {
+                "subscribes": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/dto.OneSubscribeResponse"
+                    }
+                }
+            }
+        },
+        "dto.UpdateSubscriptionRequest": {
+            "type": "object",
+            "properties": {
+                "end_date": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "monthly_cost": {
+                    "type": "integer"
+                },
+                "service_name": {
+                    "type": "string"
+                },
+                "start_date": {
+                    "type": "string"
+                }
+            }
+        }
+    }
+}
