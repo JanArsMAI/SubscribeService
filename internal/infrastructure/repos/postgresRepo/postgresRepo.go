@@ -2,6 +2,7 @@ package postgresrepo
 
 import (
 	"context"
+	"database/sql"
 	"fmt"
 	"strings"
 
@@ -82,6 +83,9 @@ func (r *PostgresRepo) GetById(ctx context.Context, id int64) (*entity.Subscript
 	var dtoObj dto.Subscription
 	query := "SELECT id, service_name, monthly_cost, user_id, start_date, end_date FROM subscriptions WHERE id = $1"
 	if err := r.db.GetContext(ctx, &dtoObj, query, id); err != nil {
+		if err == sql.ErrNoRows {
+			return nil, interfaces.ErrNoSubscriptionWithId
+		}
 		return nil, err
 	}
 	entObj, err := dtoObj.ToEntity()
@@ -109,29 +113,47 @@ func (r *PostgresRepo) GetAll(ctx context.Context) ([]*entity.Subscription, erro
 }
 
 func (r *PostgresRepo) GetCostWithFilters(ctx context.Context, filters *entity.SubscriptionFilter) (int64, error) {
-	//тут добавил в запрос COALESCE на слоучай, если вдруг SUM может вернуть NULL и не было паник и всего прочего.
+	//sum может вернуть Null и обрабатывать проще, если сделать черед COALESCE
 	baseQuery := "SELECT COALESCE(SUM(monthly_cost), 0) FROM subscriptions"
 	var conditions []string
 	var args []any
-	if filters.UserID != nil {
-		conditions = append(conditions, fmt.Sprintf("user_id = $%d", len(args)+1))
-		args = append(args, *filters.UserID)
+	argIdx := 1
+	if len(filters.UserIDs) > 0 {
+		placeholders := make([]string, len(filters.UserIDs))
+		for i, id := range filters.UserIDs {
+			args = append(args, id)
+			placeholders[i] = fmt.Sprintf("$%d", argIdx)
+			argIdx++
+		}
+		conditions = append(conditions, fmt.Sprintf("user_id IN (%s)", strings.Join(placeholders, ",")))
 	}
-	if filters.ServiceName != nil {
-		conditions = append(conditions, fmt.Sprintf("service_name = $%d", len(args)+1))
-		args = append(args, *filters.ServiceName)
+
+	if len(filters.ServiceNames) > 0 {
+		placeholders := make([]string, len(filters.ServiceNames))
+		for i, name := range filters.ServiceNames {
+			args = append(args, name)
+			placeholders[i] = fmt.Sprintf("$%d", argIdx)
+			argIdx++
+		}
+		conditions = append(conditions, fmt.Sprintf("service_name IN (%s)", strings.Join(placeholders, ",")))
 	}
+
 	if filters.StartDate != nil {
-		conditions = append(conditions, fmt.Sprintf("start_date >= $%d", len(args)+1))
+		conditions = append(conditions, fmt.Sprintf("start_date >= $%d", argIdx))
 		args = append(args, *filters.StartDate)
+		argIdx++
 	}
+
 	if filters.EndDate != nil {
-		conditions = append(conditions, fmt.Sprintf("end_date <= $%d", len(args)+1))
+		conditions = append(conditions, fmt.Sprintf("end_date IS NOT NULL AND end_date <= $%d", argIdx))
 		args = append(args, *filters.EndDate)
+		argIdx++
 	}
+
 	if len(conditions) > 0 {
 		baseQuery += " WHERE " + strings.Join(conditions, " AND ")
 	}
+
 	var total int64
 	err := r.db.QueryRowContext(ctx, baseQuery, args...).Scan(&total)
 	if err != nil {

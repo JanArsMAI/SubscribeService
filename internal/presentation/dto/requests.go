@@ -5,7 +5,7 @@ type AddSubscriptionRequest struct {
 	Cost      int    `json:"monthly_cost"`
 	UserId    string `json:"user_id"`
 	StartDate string `json:"start_date"`
-	EndDate   string `json:"end_date"`
+	EndDate   string `json:"end_date,omitempty"`
 }
 
 type DeleteSubscriptionRequest struct {
@@ -18,4 +18,11 @@ type UpdateSubscriptionRequest struct {
 	Cost      *int    `json:"monthly_cost,omitempty"`
 	StartDate *string `json:"start_date,omitempty"`
 	EndDate   *string `json:"end_date,omitempty"`
+}
+
+type CostFilterRequest struct {
+	UserIDs      []string `form:"user_id"`
+	ServiceNames []string `form:"service_name"`
+	StartDate    string   `form:"start_date"`
+	EndDate      string   `form:"end_date"`
 }

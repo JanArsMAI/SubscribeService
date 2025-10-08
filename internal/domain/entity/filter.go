@@ -7,8 +7,8 @@ import (
 )
 
 type SubscriptionFilter struct {
-	StartDate   *time.Time
-	EndDate     *time.Time
-	UserID      *uuid.UUID
-	ServiceName *string
+	UserIDs      []uuid.UUID
+	ServiceNames []string
+	StartDate    *time.Time
+	EndDate      *time.Time
 }
